@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kouzinti — Nouveau mot de passe</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:#FFF6EA; color:#17211D; min-height:100vh;
+         display:flex; align-items:center; justify-content:center; padding:20px; }
+  .card { background:#fff; border-radius:24px; padding:32px 28px; max-width:420px; width:100%;
+          box-shadow:0 8px 32px rgba(23,33,29,.10); }
+  .logo { font-size:30px; font-weight:800; letter-spacing:-.5px; }
+  .logo span { color:#F4512C; }
+  .logo .ar { font-size:20px; font-weight:700; color:#17211D; }
+  h1 { font-size:22px; margin:18px 0 8px; }
+  p { line-height:1.55; color:#3d4a43; margin:8px 0; }
+  label { display:block; font-weight:600; margin:16px 0 6px; font-size:14px; }
+  input { width:100%; padding:13px 14px; border:1.5px solid #d8cfc2; border-radius:14px;
+          font-size:16px; background:#fff; color:#17211D; }
+  input:focus { outline:2px solid #F4512C; border-color:#F4512C; }
+  button { width:100%; margin-top:22px; padding:15px; border:0; border-radius:999px;
+           background:#F4512C; color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.55; cursor:wait; }
+  .msg { margin-top:16px; padding:13px 15px; border-radius:14px; line-height:1.5; display:none; }
+  .msg.err { display:block; background:#fdeceb; color:#8f1d1d; }
+  .msg.ok  { display:block; background:#e6f4ec; color:#0d5c3f; }
+  .hint { font-size:13.5px; color:#6b7a71; }
+  .lang { float:right; border:1.5px solid #d8cfc2; background:#fff; color:#17211D;
+          width:auto; margin:0; padding:6px 14px; font-size:14px; }
+  [dir="rtl"] .lang { float:left; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <button class="lang" id="langBtn" type="button">العربية</button>
+  <div class="logo">kouzinti<span>.</span> <span class="ar">كوزينتي</span></div>
+
+  <section id="viewForm" class="hidden">
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="intro"></p>
+    <form id="form" novalidate>
+      <label for="pw1" data-i18n="pw1"></label>
+      <input id="pw1" type="password" autocomplete="new-password">
+      <label for="pw2" data-i18n="pw2"></label>
+      <input id="pw2" type="password" autocomplete="new-password">
+      <p class="hint" data-i18n="rule"></p>
+      <button id="submit" type="submit" data-i18n="submit"></button>
+    </form>
+  </section>
+
+  <section id="viewInfo" class="hidden">
+    <h1 id="infoTitle"></h1>
+    <p id="infoText"></p>
+  </section>
+
+  <div class="msg" id="msg" role="alert"></div>
+</main>
+
+<script>
+"use strict";
+var SUPABASE_URL = "https://qbtqdobyhlegnepoilqg.supabase.co";
+var PUBLISHABLE_KEY = "sb_publishable_NjFPOK2B4rTsWUXtjj0Wow_unU1oGuE";
+
+var STR = {
+  fr: {
+    title: "Nouveau mot de passe",
+    intro: "Choisis un nouveau mot de passe pour ton compte Kouzinti.",
+    pw1: "Nouveau mot de passe", pw2: "Confirme le mot de passe",
+    rule: "Au moins 8 caractères, avec une lettre et un chiffre.",
+    submit: "Définir le mot de passe", saving: "Enregistrement…",
+    weak: "Mot de passe trop faible : au moins 8 caractères, avec une lettre et un chiffre.",
+    mismatch: "Les deux mots de passe ne correspondent pas.",
+    successTitle: "Mot de passe défini ✓",
+    successText: "Tu peux maintenant te connecter au back-office ou à l'application Kouzinti avec ton email et ce mot de passe.",
+    expiredTitle: "Lien invalide ou expiré",
+    expiredText: "Ce lien de réinitialisation n'est plus valable. Demande un nouvel email « mot de passe oublié » depuis le back-office, ou définis ton mot de passe dans l'application : Compte → Mot de passe du compte.",
+    noLinkTitle: "Page de réinitialisation Kouzinti",
+    noLinkText: "Cette page sert uniquement aux liens reçus par email. Pour définir ou changer ton mot de passe, ouvre l'application Kouzinti : Compte → Mot de passe du compte, ou demande un email « mot de passe oublié » depuis le back-office.",
+    confirmedTitle: "Email confirmé ✓",
+    confirmedText: "Ton adresse email est confirmée. Tu peux retourner à l'application Kouzinti et te connecter.",
+    serverErr: "Le serveur a refusé la demande. Le lien a peut-être expiré : demande un nouvel email « mot de passe oublié », ou définis ton mot de passe dans l'application (Compte → Mot de passe du compte).",
+    netErr: "Connexion impossible. Vérifie ton réseau puis réessaie."
+  },
+  ar: {
+    title: "كلمة مرور جديدة",
+    intro: "اختر كلمة مرور جديدة لحسابك في كوزينتي.",
+    pw1: "كلمة المرور الجديدة", pw2: "تأكيد كلمة المرور",
+    rule: "8 أحرف على الأقل، مع حرف ورقم.",
+    submit: "تعيين كلمة المرور", saving: "جارٍ الحفظ…",
+    weak: "كلمة المرور ضعيفة: 8 أحرف على الأقل، مع حرف ورقم.",
+    mismatch: "كلمتا المرور غير متطابقتين.",
+    successTitle: "تم تعيين كلمة المرور ✓",
+    successText: "يمكنك الآن تسجيل الدخول إلى لوحة الإدارة أو تطبيق كوزينتي ببريدك الإلكتروني وكلمة المرور هذه.",
+    expiredTitle: "رابط غير صالح أو منتهٍ",
+    expiredText: "لم يعد رابط إعادة التعيين هذا صالحًا. اطلب بريد «نسيت كلمة المرور» جديدًا من لوحة الإدارة، أو عيّن كلمة المرور في التطبيق: الحساب ← كلمة مرور الحساب.",
+    noLinkTitle: "صفحة إعادة تعيين كوزينتي",
+    noLinkText: "هذه الصفحة مخصصة فقط للروابط المستلمة بالبريد الإلكتروني. لتعيين كلمة المرور أو تغييرها، افتح تطبيق كوزينتي: الحساب ← كلمة مرور الحساب، أو اطلب بريد «نسيت كلمة المرور» من لوحة الإدارة.",
+    confirmedTitle: "تم تأكيد البريد الإلكتروني ✓",
+    confirmedText: "تم تأكيد عنوان بريدك الإلكتروني. يمكنك العودة إلى تطبيق كوزينتي وتسجيل الدخول.",
+    serverErr: "رفض الخادم الطلب. ربما انتهت صلاحية الرابط: اطلب بريد «نسيت كلمة المرور» جديدًا، أو عيّن كلمة المرور في التطبيق (الحساب ← كلمة مرور الحساب).",
+    netErr: "تعذر الاتصال. تحقق من الشبكة ثم حاول مجددًا."
+  }
+};
+
+var lang = "fr";
+var recoveryToken = null;
+var view = "noLink"; // form | expired | noLink | confirmed | success
+
+function parseParams() {
+  var out = {};
+  [location.hash.replace(/^#/, ""), location.search.replace(/^\?/, "")].forEach(function (s) {
+    if (!s) return;
+    s.split("&").forEach(function (pair) {
+      var i = pair.indexOf("=");
+      if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
+    });
+  });
+  return out;
+}
+
+function applyLang() {
+  var t = STR[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("langBtn").textContent = lang === "fr" ? "العربية" : "Français";
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    el.textContent = t[el.getAttribute("data-i18n")] || "";
+  });
+  render();
+}
+
+function showMsg(text, kind) {
+  var m = document.getElementById("msg");
+  m.textContent = text || "";
+  m.className = "msg" + (text ? " " + kind : "");
+}
+
+function render() {
+  var t = STR[lang];
+  var form = document.getElementById("viewForm");
+  var info = document.getElementById("viewInfo");
+  form.classList.toggle("hidden", view !== "form");
+  info.classList.toggle("hidden", view === "form");
+  if (view !== "form") {
+    var map = { expired: ["expiredTitle", "expiredText"], noLink: ["noLinkTitle", "noLinkText"],
+                confirmed: ["confirmedTitle", "confirmedText"], success: ["successTitle", "successText"] };
+    var keys = map[view] || map.noLink;
+    document.getElementById("infoTitle").textContent = t[keys[0]];
+    document.getElementById("infoText").textContent = t[keys[1]];
+  }
+}
+
+function validPassword(pw) {
+  return pw.length >= 8 && /[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(pw) && /[0-9]/.test(pw);
+}
+
+function init() {
+  var p = parseParams();
+  // Remove tokens/errors from the visible URL so they cannot linger or be shared.
+  if (location.hash || location.search) {
+    try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// */ }
+  }
+  if (p.error || p.error_code || p.error_description) {
+    view = "expired";
+  } else if (p.type === "recovery" && p.access_token) {
+    recoveryToken = p.access_token;
+    view = "form";
+  } else if ((p.type === "signup" || p.type === "email" || p.type === "email_change") && p.access_token) {
+    view = "confirmed";
+  } else {
+    view = "noLink";
+  }
+  applyLang();
+}
+
+document.getElementById("langBtn").addEventListener("click", function () {
+  lang = lang === "fr" ? "ar" : "fr";
+  showMsg("", "");
+  applyLang();
+});
+
+document.getElementById("form").addEventListener("submit", function (ev) {
+  ev.preventDefault();
+  var t = STR[lang];
+  var pw1 = document.getElementById("pw1").value;
+  var pw2 = document.getElementById("pw2").value;
+  if (!validPassword(pw1)) { showMsg(t.weak, "err"); return; }
+  if (pw1 !== pw2) { showMsg(t.mismatch, "err"); return; }
+  var btn = document.getElementById("submit");
+  btn.disabled = true;
+  btn.textContent = t.saving;
+  showMsg("", "");
+  fetch(SUPABASE_URL + "/auth/v1/user", {
+    method: "PUT",
+    headers: {
+      "apikey": PUBLISHABLE_KEY,
+      "Authorization": "Bearer " + recoveryToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ password: pw1 })
+  }).then(function (res) {
+    btn.disabled = false;
+    btn.textContent = t.submit;
+    if (res.ok) {
+      recoveryToken = null;
+      document.getElementById("pw1").value = "";
+      document.getElementById("pw2").value = "";
+      view = "success";
+      render();
+    } else {
+      showMsg(t.serverErr, "err");
+    }
+  }).catch(function () {
+    btn.disabled = false;
+    btn.textContent = t.submit;
+    showMsg(t.netErr, "err");
+  });
+});
+
+init();
+</script>
+</body>
+</html>
