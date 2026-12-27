@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<!-- CSP: inline style/script only (single-file page, zero external resources);
+     network only to the hardcoded Supabase origin. frame-ancestors is ignored
+     in a meta CSP (header-only directive), so it is not listed here; clickjacking
+     protection would need a real HTTP header, which GitHub Pages cannot set. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://qbtqdobyhlegnepoilqg.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Kouzinti — Nouveau mot de passe</title>
 <style>
   * { box-sizing: border-box; }
@@ -80,8 +85,18 @@ var STR = {
     expiredText: "Ce lien de réinitialisation n'est plus valable. Demande un nouvel email « mot de passe oublié » depuis le back-office, ou définis ton mot de passe dans l'application : Compte → Mot de passe du compte.",
     noLinkTitle: "Page de réinitialisation Kouzinti",
     noLinkText: "Cette page sert uniquement aux liens reçus par email. Pour définir ou changer ton mot de passe, ouvre l'application Kouzinti : Compte → Mot de passe du compte, ou demande un email « mot de passe oublié » depuis le back-office.",
+    malformedTitle: "Lien illisible",
+    malformedText: "Ce lien semble endommagé ou incomplet et n'a pas pu être lu. Demande un nouvel email « mot de passe oublié » depuis le back-office, ou définis ton mot de passe dans l'application : Compte → Mot de passe du compte.",
+    confirmingTitle: "Vérification en cours…",
+    confirmingText: "Nous vérifions ce lien de confirmation auprès du serveur.",
     confirmedTitle: "Email confirmé ✓",
-    confirmedText: "Ton adresse email est confirmée. Tu peux retourner à l'application Kouzinti et te connecter.",
+    confirmedText: "Le serveur confirme que ton adresse email est confirmée. Tu peux retourner à l'application Kouzinti et te connecter.",
+    confirmPendingTitle: "Email pas encore confirmé",
+    confirmPendingText: "Le serveur ne marque pas encore cette adresse comme confirmée. Essaie de te connecter dans l'application Kouzinti ; si ça ne marche pas, demande un nouvel email de confirmation.",
+    confirmReceivedTitle: "Lien reçu",
+    confirmReceivedText: "Ton lien a été accepté par le serveur. Essaie de te connecter dans l'application Kouzinti avec ta nouvelle adresse email ; si ça ne marche pas, demande un nouvel email de confirmation.",
+    confirmUnknownTitle: "Vérification impossible",
+    confirmUnknownText: "Nous n'avons pas pu vérifier ce lien auprès du serveur (lien expiré ou problème de réseau). Essaie de te connecter dans l'application Kouzinti ; si ça ne marche pas, demande un nouvel email de confirmation.",
     serverErr: "Le serveur a refusé la demande. Le lien a peut-être expiré : demande un nouvel email « mot de passe oublié », ou définis ton mot de passe dans l'application (Compte → Mot de passe du compte).",
     netErr: "Connexion impossible. Vérifie ton réseau puis réessaie."
   },
@@ -99,8 +114,18 @@ var STR = {
     expiredText: "لم يعد رابط إعادة التعيين هذا صالحًا. اطلب بريد «نسيت كلمة المرور» جديدًا من لوحة الإدارة، أو عيّن كلمة المرور في التطبيق: الحساب ← كلمة مرور الحساب.",
     noLinkTitle: "صفحة إعادة تعيين كوزينتي",
     noLinkText: "هذه الصفحة مخصصة فقط للروابط المستلمة بالبريد الإلكتروني. لتعيين كلمة المرور أو تغييرها، افتح تطبيق كوزينتي: الحساب ← كلمة مرور الحساب، أو اطلب بريد «نسيت كلمة المرور» من لوحة الإدارة.",
+    malformedTitle: "رابط غير قابل للقراءة",
+    malformedText: "يبدو أن هذا الرابط تالف أو غير مكتمل ولم تتم قراءته. اطلب بريد «نسيت كلمة المرور» جديدًا من لوحة الإدارة، أو عيّن كلمة المرور في التطبيق: الحساب ← كلمة مرور الحساب.",
+    confirmingTitle: "جارٍ التحقق…",
+    confirmingText: "نتحقق من رابط التأكيد هذا لدى الخادم.",
     confirmedTitle: "تم تأكيد البريد الإلكتروني ✓",
-    confirmedText: "تم تأكيد عنوان بريدك الإلكتروني. يمكنك العودة إلى تطبيق كوزينتي وتسجيل الدخول.",
+    confirmedText: "يؤكد الخادم أن عنوان بريدك الإلكتروني مؤكد. يمكنك العودة إلى تطبيق كوزينتي وتسجيل الدخول.",
+    confirmPendingTitle: "البريد الإلكتروني غير مؤكد بعد",
+    confirmPendingText: "لا يعتبر الخادم هذا العنوان مؤكدًا بعد. جرّب تسجيل الدخول في تطبيق كوزينتي؛ وإذا لم ينجح، اطلب بريد تأكيد جديدًا.",
+    confirmReceivedTitle: "تم استلام الرابط",
+    confirmReceivedText: "قبل الخادم رابطك. جرّب تسجيل الدخول في تطبيق كوزينتي بعنوان بريدك الإلكتروني الجديد؛ وإذا لم ينجح، اطلب بريد تأكيد جديدًا.",
+    confirmUnknownTitle: "تعذر التحقق",
+    confirmUnknownText: "لم نتمكن من التحقق من هذا الرابط لدى الخادم (رابط منتهٍ أو مشكلة في الشبكة). جرّب تسجيل الدخول في تطبيق كوزينتي؛ وإذا لم ينجح، اطلب بريد تأكيد جديدًا.",
     serverErr: "رفض الخادم الطلب. ربما انتهت صلاحية الرابط: اطلب بريد «نسيت كلمة المرور» جديدًا، أو عيّن كلمة المرور في التطبيق (الحساب ← كلمة مرور الحساب).",
     netErr: "تعذر الاتصال. تحقق من الشبكة ثم حاول مجددًا."
   }
@@ -108,18 +133,34 @@ var STR = {
 
 var lang = "fr";
 var recoveryToken = null;
-var view = "noLink"; // form | expired | noLink | confirmed | success
+var view = "noLink"; // form | expired | malformed | noLink | confirming | confirmed |
+                     // confirmPending | confirmReceived | confirmUnknown | success
 
-function parseParams() {
+// Tokens are read from the URL fragment ONLY. The query string is never parsed
+// for tokens/type: query strings leak into server logs and browser history, and
+// a crafted ?access_token= must not override (or substitute for) the genuine
+// fragment Supabase sends. May throw on malformed %-escapes; caller handles it.
+function parseFragment(raw) {
   var out = {};
-  [location.hash.replace(/^#/, ""), location.search.replace(/^\?/, "")].forEach(function (s) {
-    if (!s) return;
-    s.split("&").forEach(function (pair) {
-      var i = pair.indexOf("=");
-      if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
-    });
+  if (!raw) return out;
+  raw.split("&").forEach(function (pair) {
+    var i = pair.indexOf("=");
+    if (i > 0) out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
   });
   return out;
+}
+
+// Best-effort revocation of the one-off email-link session (scope=local, so the
+// user's app/other sessions stay signed in). Failure never blocks the flow that
+// already succeeded; the access token still expires on its own.
+function logoutLocal(token) {
+  if (!token) return;
+  try {
+    fetch(SUPABASE_URL + "/auth/v1/logout?scope=local", {
+      method: "POST",
+      headers: { "apikey": PUBLISHABLE_KEY, "Authorization": "Bearer " + token }
+    }).catch(function () { /* silent: nothing honest to add to a success screen */ });
+  } catch (e) { /* same */ }
 }
 
 function applyLang() {
@@ -146,8 +187,13 @@ function render() {
   form.classList.toggle("hidden", view !== "form");
   info.classList.toggle("hidden", view === "form");
   if (view !== "form") {
-    var map = { expired: ["expiredTitle", "expiredText"], noLink: ["noLinkTitle", "noLinkText"],
-                confirmed: ["confirmedTitle", "confirmedText"], success: ["successTitle", "successText"] };
+    var map = { expired: ["expiredTitle", "expiredText"], malformed: ["malformedTitle", "malformedText"],
+                noLink: ["noLinkTitle", "noLinkText"], confirming: ["confirmingTitle", "confirmingText"],
+                confirmed: ["confirmedTitle", "confirmedText"],
+                confirmPending: ["confirmPendingTitle", "confirmPendingText"],
+                confirmReceived: ["confirmReceivedTitle", "confirmReceivedText"],
+                confirmUnknown: ["confirmUnknownTitle", "confirmUnknownText"],
+                success: ["successTitle", "successText"] };
     var keys = map[view] || map.noLink;
     document.getElementById("infoTitle").textContent = t[keys[0]];
     document.getElementById("infoText").textContent = t[keys[1]];
@@ -158,11 +204,49 @@ function validPassword(pw) {
   return pw.length >= 8 && /[A-Za-zÀ-ÿ\u0600-\u06FF]/.test(pw) && /[0-9]/.test(pw);
 }
 
+// A type=signup/email fragment alone proves nothing (anyone can craft one), so
+// only claim "confirmed" after the server says the address is confirmed.
+// email_change cannot be distinguished client-side from a still-pending change,
+// so it gets honest "link received" wording even when the token is valid.
+function verifyConfirmation(token, type) {
+  fetch(SUPABASE_URL + "/auth/v1/user", {
+    method: "GET",
+    headers: { "apikey": PUBLISHABLE_KEY, "Authorization": "Bearer " + token }
+  }).then(function (res) {
+    if (!res.ok) { view = "confirmUnknown"; render(); return null; }
+    return res.json();
+  }).then(function (user) {
+    if (!user) return;
+    if (type === "email_change") {
+      view = "confirmReceived";
+    } else if (user.email_confirmed_at || user.confirmed_at) {
+      view = "confirmed";
+    } else {
+      view = "confirmPending";
+    }
+    render();
+    logoutLocal(token);
+  }).catch(function () {
+    view = "confirmUnknown";
+    render();
+  });
+}
+
 function init() {
-  var p = parseParams();
-  // Remove tokens/errors from the visible URL so they cannot linger or be shared.
+  // Capture the fragment, then strip fragment AND query string from the visible
+  // URL *before* parsing, so no token can linger in the address bar/history or
+  // be shared — even if the fragment turns out to be malformed.
+  var rawFragment = location.hash.replace(/^#/, "");
   if (location.hash || location.search) {
     try { history.replaceState(null, "", location.pathname); } catch (e) { /* file:// */ }
+  }
+  var p;
+  try {
+    p = parseFragment(rawFragment);
+  } catch (e) {
+    view = "malformed";
+    applyLang();
+    return;
   }
   if (p.error || p.error_code || p.error_description) {
     view = "expired";
@@ -170,7 +254,10 @@ function init() {
     recoveryToken = p.access_token;
     view = "form";
   } else if ((p.type === "signup" || p.type === "email" || p.type === "email_change") && p.access_token) {
-    view = "confirmed";
+    view = "confirming";
+    applyLang();
+    verifyConfirmation(p.access_token, p.type);
+    return;
   } else {
     view = "noLink";
   }
@@ -206,11 +293,15 @@ document.getElementById("form").addEventListener("submit", function (ev) {
     btn.disabled = false;
     btn.textContent = t.submit;
     if (res.ok) {
+      // Password is set; revoke the one-off recovery session (best effort,
+      // scope=local) so the emailed link's session does not stay usable.
+      var usedToken = recoveryToken;
       recoveryToken = null;
       document.getElementById("pw1").value = "";
       document.getElementById("pw2").value = "";
       view = "success";
       render();
+      logoutLocal(usedToken);
     } else {
       showMsg(t.serverErr, "err");
     }
